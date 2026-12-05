@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OY, TAPSI! ATBP. — Users &amp; Inventory CRUD Dashboard</title>
+  <style>
+    :root {
+      --olive: #5a5e27;
+      --crimson: #640017;
+      --espresso: #2f1b1a;
+      --cream: #efefc9;
+      --cream-card: #f7f7dc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--espresso);
+      padding: 32px 20px 60px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .banner {
+      background-color: var(--crimson);
+      color: #ffffff;
+      border: 2px solid var(--espresso);
+      border-radius: 12px;
+      padding: 22px 26px;
+      box-shadow: 0 3px 8px rgba(47, 27, 26, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .banner h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .banner p {
+      font-size: 0.94rem;
+      opacity: 0.92;
+    }
+
+    .section-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1.6px solid var(--espresso);
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background-color: var(--cream-card);
+      color: var(--espresso);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background-color: var(--olive);
+      color: #ffffff;
+    }
+
+    .crud-section[hidden] {
+      display: none;
+    }
+
+    .card {
+      background-color: var(--cream-card);
+      border: 1.8px solid var(--espresso);
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1c1413;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-grid input,
+    .form-grid select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.4px solid #7c6f68;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--espresso);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-grid input:focus,
+    .form-grid select:focus {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 2px rgba(100, 0, 23, 0.15);
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--crimson);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background-color: #dcdcc0;
+      color: var(--espresso);
+      border: 1.4px solid var(--espresso);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    .btn-olive {
+      background-color: var(--olive);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background-color: #8f1422;
+      color: #ffffff;
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 20px;
+      color: var(--crimson);
+    }
+
+    .status-bar.ok {
+      color: var(--olive);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1.4px solid var(--espresso);
+      background-color: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background-color: var(--crimson);
+      color: #ffffff;
+      text-align: left;
+      padding: 11px 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-top: 1px solid #dfd9c8;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background-color: #fafae8;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #4d3d3b;
+      word-break: break-all;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background-color: rgba(90, 94, 39, 0.16);
+      color: var(--olive);
+    }
+
+    .role-badge.admin {
+      background-color: rgba(100, 0, 23, 0.14);
+      color: var(--crimson);
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 22px;
+      color: #6b5e57;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="banner">
+      <div>
+        <h1>OY, TAPSI! ATBP. — Users &amp; Inventory CRUD</h1>
+      </div>
+      <div class="section-tabs" role="tablist" aria-label="CRUD Modules">
+        <button type="button" class="tab-btn active" data-section="users-section">Users CRUD</button>
+        <button type="button" class="tab-btn active" data-section="items-section">Inventory CRUD</button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         MODULE 1: USERS CRUD (/api/users)
+         ===================================================================== -->
+    <div id="users-section" class="crud-section" style="display:flex;flex-direction:column;gap:22px;">
+      <section class="card">
+        <div class="card-header">
+          <h2 id="user-form-heading">Add / Update User Account</h2>
+        </div>
+
+        <form id="user-form">
+          <input type="hidden" id="editing-user-id" value="" />
+          <div class="form-grid">
+            <input
+              type="text"
+              id="user-fullname"
+              placeholder="Full Name (e.g., Karl De Leon)"
+              required
+            />
+            <input
+              type="text"
+              id="user-username"
+              placeholder="Username (e.g., karl05)"
+              required
+            />
+            <input
+              type="email"
+              id="user-email"
+              placeholder="Email (e.g., staff01@oytapsi.com)"
+              required
+            />
+            <input
+              type="password"
+              id="user-password"
+              placeholder="Password (min 6 chars)"
+              required
+            />
+            <select id="user-role" aria-label="User Role">
+              <option value="staff">staff</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-user-btn" class="btn btn-primary">+ Add User</button>
+            <button type="button" id="cancel-user-edit-btn" class="btn btn-secondary" hidden>Cancel Edit</button>
+          </div>
+          <div id="user-status-msg" class="status-bar" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Current User Records (MongoDB Users Collection)</h2>
+          <button type="button" id="refresh-users-btn" class="btn btn-secondary btn-sm">↻ Refresh Users</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr class="empty-row">
+                <td colspan="6">Loading user records from MongoDB...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         MODULE 2: INVENTORY ITEMS CRUD (/api/items)
+         ===================================================================== -->
+    <div id="items-section" class="crud-section" style="display:flex;flex-direction:column;gap:22px;">
+      <section class="card">
+        <div class="card-header">
+          <h2 id="item-form-heading">Add / Update Menu Stock</h2>
+        </div>
+
+        <form id="item-form">
+          <input type="hidden" id="editing-item-id" value="" />
+          <div class="form-grid">
+            <input type="text" id="item-sku" placeholder="SKU (e.g., SILOG-002)" required />
+            <input type="text" id="item-name" placeholder="Item Name (e.g., PORKSILOG)" required />
+            <input type="text" id="item-category" placeholder="Category (e.g., SILOG MEALS)" required />
+            <input type="number" id="item-price" placeholder="Price (PHP)" min="0" step="0.01" required />
+            <input type="number" id="item-stock" placeholder="Stock Qty" min="0" step="1" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-item-btn" class="btn btn-primary">+ Add Item</button>
+            <button type="button" id="cancel-item-edit-btn" class="btn btn-secondary" hidden>Cancel Edit</button>
+          </div>
+          <div id="item-status-msg" class="status-bar" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Current Inventory Records (MongoDB Items Collection)</h2>
+          <button type="button" id="refresh-items-btn" class="btn btn-secondary btn-sm">↻ Refresh Items</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>SKU</th>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="items-tbody">
+              <tr class="empty-row">
+                <td colspan="8">Loading inventory records from MongoDB...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin.startsWith("http")
+      ? window.location.origin
+      : "http://localhost:3000";
+    const API_USERS_URL = `${API_BASE}/api/users`;
+    const API_SIGNUP_URL = `${API_BASE}/api/auth/signup`;
+    const API_ITEMS_URL = `${API_BASE}/api/items`;
+
+    // Section filter buttons (shows both by default; lets you focus on either one)
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.section;
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+        const isCurrentlyVisible = targetEl.style.display !== "none";
+        targetEl.style.display = isCurrentlyVisible ? "none" : "flex";
+        btn.classList.toggle("active", !isCurrentlyVisible);
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getDocId(doc) {
+      return String(doc?._id || doc?.id || "");
+    }
+
+    // =====================================================================
+    // USERS CRUD LOGIC
+    // =====================================================================
+    const userForm = document.getElementById("user-form");
+    const userFormHeading = document.getElementById("user-form-heading");
+    const editingUserIdInput = document.getElementById("editing-user-id");
+    const userFullNameInput = document.getElementById("user-fullname");
+    const userUsernameInput = document.getElementById("user-username");
+    const userEmailInput = document.getElementById("user-email");
+    const userPasswordInput = document.getElementById("user-password");
+    const userRoleSelect = document.getElementById("user-role");
+    const submitUserBtn = document.getElementById("submit-user-btn");
+    const cancelUserEditBtn = document.getElementById("cancel-user-edit-btn");
+    const refreshUsersBtn = document.getElementById("refresh-users-btn");
+    const usersTbody = document.getElementById("users-tbody");
+    const userStatusMsg = document.getElementById("user-status-msg");
+
+    let cachedUsers = [];
+
+    function setUserStatus(message, isSuccess = false) {
+      userStatusMsg.textContent = message;
+      userStatusMsg.classList.toggle("ok", Boolean(isSuccess));
+    }
+
+    function resetUserForm() {
+      editingUserIdInput.value = "";
+      userForm.reset();
+      userRoleSelect.value = "staff";
+      userPasswordInput.required = true;
+      userPasswordInput.placeholder = "Password (min 6 chars)";
+      userFormHeading.textContent = "Add / Update User Account";
+      submitUserBtn.textContent = "+ Add User";
+      cancelUserEditBtn.hidden = true;
+    }
+
+    function startEditUser(userId) {
+      const target = cachedUsers.find((u) => getDocId(u) === String(userId));
+      if (!target) return;
+
+      editingUserIdInput.value = getDocId(target);
+      userFullNameInput.value = target.fullName || target.name || "";
+      userUsernameInput.value = target.username || "";
+      userEmailInput.value = target.email || "";
+      userPasswordInput.value = "";
+      userPasswordInput.required = false;
+      userPasswordInput.placeholder = "New password (leave blank to keep)";
+      userRoleSelect.value = String(target.role || "staff").toLowerCase();
+
+      userFormHeading.textContent = `Editing User (${editingUserIdInput.value})`;
+      submitUserBtn.textContent = "Save User Changes";
+      cancelUserEditBtn.hidden = false;
+      userFullNameInput.focus();
+      setUserStatus(`Loaded ${target.email} for editing.`, true);
+    }
+
+    async function loadUsers() {
+      try {
+        const res = await fetch(API_USERS_URL);
+        if (!res.ok) throw new Error(`GET /api/users returned HTTP ${res.status}`);
+        const payload = await res.json();
+        cachedUsers = Array.isArray(payload) ? payload : payload.data || [];
+        renderUsersTable(cachedUsers);
+      } catch (err) {
+        usersTbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="6">Unable to load users from ${API_USERS_URL}: ${escapeHtml(err.message)}</td>
+          </tr>
+        `;
+        setUserStatus(err.message, false);
+      }
+    }
+
+    function renderUsersTable(users) {
+      if (!users.length) {
+        usersTbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="6">No user records found in MongoDB. Use the form above to add a user.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      usersTbody.innerHTML = users
+        .map((user) => {
+          const id = getDocId(user);
+          const role = String(user.role || "staff").toLowerCase();
+          const roleClass = role === "admin" ? "role-badge admin" : "role-badge";
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(id)}</td>
+              <td>${escapeHtml(user.fullName || user.name || "-")}</td>
+              <td>${escapeHtml(user.username || "-")}</td>
+              <td>${escapeHtml(user.email || "-")}</td>
+              <td><span class="${roleClass}">${escapeHtml(role)}</span></td>
+              <td>
+                <div class="actions-cell">
+                  <button type="button" class="btn btn-olive btn-sm" data-user-action="edit" data-id="${escapeHtml(id)}">Edit</button>
+                  <button type="button" class="btn btn-olive btn-sm" data-user-action="toggle-role" data-id="${escapeHtml(id)}">Toggle Role</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-user-action="delete" data-id="${escapeHtml(id)}">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    userForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editingId = editingUserIdInput.value.trim();
+      const payload = {
+        fullName: userFullNameInput.value.trim(),
+        username: userUsernameInput.value.trim(),
+        email: userEmailInput.value.trim(),
+        role: userRoleSelect.value
+      };
+      if (userPasswordInput.value.trim()) {
+        payload.password = userPasswordInput.value;
+      }
+
+      try {
+        if (editingId) {
+          const res = await fetch(`${API_USERS_URL}/${encodeURIComponent(editingId)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || data.error || `Update failed (${res.status})`);
+          setUserStatus(`Updated user ${payload.email} in MongoDB.`, true);
+        } else {
+          let res = await fetch(API_USERS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (res.status === 404) {
+            res = await fetch(API_SIGNUP_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+          }
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || data.error || `Create failed (${res.status})`);
+          setUserStatus(`Created user ${payload.email} in MongoDB.`, true);
+        }
+
+        resetUserForm();
+        await loadUsers();
+      } catch (err) {
+        setUserStatus(err.message, false);
+      }
+    });
+
+    usersTbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-user-action]");
+      if (!btn) return;
+      const { userAction, id } = btn.dataset;
+      const target = cachedUsers.find((u) => getDocId(u) === String(id));
+      if (!target) return;
+
+      if (userAction === "edit") {
+        startEditUser(id);
+        return;
+      }
+
+      if (userAction === "toggle-role") {
+        const nextRole = String(target.role || "staff").toLowerCase() === "admin" ? "staff" : "admin";
+        try {
+          const res = await fetch(`${API_USERS_URL}/${encodeURIComponent(id)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ role: nextRole })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || data.error || `Role update failed (${res.status})`);
+          setUserStatus(`Updated ${target.email} role to "${nextRole}".`, true);
+          await loadUsers();
+        } catch (err) {
+          setUserStatus(err.message, false);
+        }
+        return;
+      }
+
+      if (userAction === "delete") {
+        const label = target.email || id;
+        if (!confirm(`Delete user "${label}" from MongoDB?`)) return;
+        try {
+          const res = await fetch(`${API_USERS_URL}/${encodeURIComponent(id)}`, { method: "DELETE" });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || data.error || `Delete failed (${res.status})`);
+          if (editingUserIdInput.value === String(id)) resetUserForm();
+          setUserStatus(`Deleted user ${label} from MongoDB.`, true);
+          await loadUsers();
+        } catch (err) {
+          setUserStatus(err.message, false);
+        }
+      }
+    });
+
+    cancelUserEditBtn.addEventListener("click", () => {
+      resetUserForm();
+      setUserStatus("User edit cancelled.", false);
+    });
+    refreshUsersBtn.addEventListener("click", loadUsers);
+
+    // =====================================================================
+    // INVENTORY ITEMS CRUD LOGIC
+    // =====================================================================
+    const itemForm = document.getElementById("item-form");
+    const itemFormHeading = document.getElementById("item-form-heading");
+    const editingItemIdInput = document.getElementById("editing-item-id");
+    const itemSkuInput = document.getElementById("item-sku");
+    const itemNameInput = document.getElementById("item-name");
+    const itemCategoryInput = document.getElementById("item-category");
+    const itemPriceInput = document.getElementById("item-price");
+    const itemStockInput = document.getElementById("item-stock");
+    const submitItemBtn = document.getElementById("submit-item-btn");
+    const cancelItemEditBtn = document.getElementById("cancel-item-edit-btn");
+    const refreshItemsBtn = document.getElementById("refresh-items-btn");
+    const itemsTbody = document.getElementById("items-tbody");
+    const itemStatusMsg = document.getElementById("item-status-msg");
+
+    let cachedItems = [];
+
+    function setItemStatus(message, isSuccess = false) {
+      itemStatusMsg.textContent = message;
+      itemStatusMsg.classList.toggle("ok", Boolean(isSuccess));
+    }
+
+    function resetItemForm() {
+      editingItemIdInput.value = "";
+      itemForm.reset();
+      itemFormHeading.textContent = "Add / Update Menu Stock";
+      submitItemBtn.textContent = "+ Add Item";
+      cancelItemEditBtn.hidden = true;
+    }
+
+    function startEditItem(itemId) {
+      const target = cachedItems.find((it) => getDocId(it) === String(itemId));
+      if (!target) return;
+
+      editingItemIdInput.value = getDocId(target);
+      itemSkuInput.value = target.sku || "";
+      itemNameInput.value = target.name || "";
+      itemCategoryInput.value = target.category || "";
+      itemPriceInput.value = Number(target.price ?? 0);
+      itemStockInput.value = Number(target.stock ?? 0);
+
+      itemFormHeading.textContent = `Editing Item (${editingItemIdInput.value})`;
+      submitItemBtn.textContent = "Save Item Changes";
+      cancelItemEditBtn.hidden = false;
+      itemSkuInput.focus();
+      setItemStatus(`Loaded ${target.name} for editing.`, true);
+    }
+
+    async function loadItems() {
+      try {
+        const res = await fetch(API_ITEMS_URL);
+        if (!res.ok) throw new Error(`GET /api/items returned HTTP ${res.status}`);
+        const payload = await res.json();
+        cachedItems = Array.isArray(payload) ? payload : payload.data || [];
+        renderItemsTable(cachedItems);
+      } catch (err) {
+        itemsTbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="8">Unable to load items from ${API_ITEMS_URL}: ${escapeHtml(err.message)}</td>
+          </tr>
+        `;
+        setItemStatus(err.message, false);
+      }
+    }
+
+    function renderItemsTable(items) {
+      if (!items.length) {
+        itemsTbody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="8">No inventory items found in MongoDB. Use the form above to add an item.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      itemsTbody.innerHTML = items
+        .map((item) => {
+          const id = getDocId(item);
+          const stock = Number(item.stock ?? 0);
+          const isAvail = typeof item.available === "boolean" ? item.available : stock > 0;
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(id)}</td>
+              <td>${escapeHtml(item.sku || "-")}</td>
+              <td>${escapeHtml(item.name || "-")}</td>
+              <td>${escapeHtml(item.category || "-")}</td>
+              <td>₱${Number(item.price ?? 0).toFixed(2)}</td>
+              <td>${escapeHtml(stock)}</td>
+              <td>${isAvail ? "Available" : "Out of Stock"}</td>
+              <td>
+                <div class="actions-cell">
+                  <button type="button" class="btn btn-olive btn-sm" data-item-action="edit" data-id="${escapeHtml(id)}">Edit</button>
+                  <button type="button" class="btn btn-olive btn-sm" data-item-action="restock" data-id="${escapeHtml(id)}">+5 Stock</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-item-action="delete" data-id="${escapeHtml(id)}">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    itemForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editingId = editingItemIdInput.value.trim();
+      const stockVal = Number(itemStockInput.value);
+      const payload = {
+        sku: itemSkuInput.value.trim(),
+        name: itemNameInput.value.trim(),
+        category: itemCategoryInput.value.trim(),
+        price: Number(itemPriceInput.value),
+        stock: stockVal,
+        available: stockVal > 0
+      };
+
+      try {
+        if (editingId) {
+          const res = await fetch(`${API_ITEMS_URL}/${encodeURIComponent(editingId)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || data.error || `Update failed (${res.status})`);
+          setItemStatus(`Updated item "${payload.name}" in MongoDB.`, true);
+        } else {
+          const res = await fetch(API_ITEMS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const details = Array.isArray(data.details) ? `: ${data.details.join(" ")}` : "";
+            throw new Error((data.error || data.message || `Create failed (${res.status})`) + details);
+          }
+          setItemStatus(`Created item "${payload.name}" in MongoDB.`, true);
+        }
+
+        resetItemForm();
+        await loadItems();
+      } catch (err) {
+        setItemStatus(err.message, false);
+      }
+    });
+
+    itemsTbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-item-action]");
+      if (!btn) return;
+      const { itemAction, id } = btn.dataset;
+      const target = cachedItems.find((it) => getDocId(it) === String(id));
+      if (!target) return;
+
+      if (itemAction === "edit") {
+        startEditItem(id);
+        return;
+      }
+
+      if (itemAction === "restock") {
+        const nextStock = Number(target.stock ?? 0) + 5;
+        try {
+          const res = await fetch(`${API_ITEMS_URL}/${encodeURIComponent(id)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ stock: nextStock, available: nextStock > 0 })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || data.error || `Restock failed (${res.status})`);
+          setItemStatus(`Restocked "${target.name}" to ${nextStock}.`, true);
+          await loadItems();
+        } catch (err) {
+          setItemStatus(err.message, false);
+        }
+        return;
+      }
+
+      if (itemAction === "delete") {
+        const label = target.name || id;
+        if (!confirm(`Delete item "${label}" from MongoDB?`)) return;
+        try {
+          const res = await fetch(`${API_ITEMS_URL}/${encodeURIComponent(id)}`, { method: "DELETE" });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || data.error || `Delete failed (${res.status})`);
+          if (editingItemIdInput.value === String(id)) resetItemForm();
+          setItemStatus(`Deleted item "${label}" from MongoDB.`, true);
+          await loadItems();
+        } catch (err) {
+          setItemStatus(err.message, false);
+        }
+      }
+    });
+
+    cancelItemEditBtn.addEventListener("click", () => {
+      resetItemForm();
+      setItemStatus("Item edit cancelled.", false);
+    });
+    refreshItemsBtn.addEventListener("click", loadItems);
+
+    // Initial load of both MongoDB collections
+    loadUsers();
+    loadItems();
+  </script>
+</body>
+</html>
