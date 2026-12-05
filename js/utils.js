@@ -1,7 +1,3 @@
-// ==========================================================================
-// 3. VALIDATION, CURRENCY & DATE/TIME HELPERS
-// ==========================================================================
-
 import { dom } from "./state.js";
 
 export function hasLettersAndNumbers(value) {
@@ -30,7 +26,7 @@ export function setFeedback(el, message, isSuccess = false) {
 
 export function formatPeso(amount) {
   const safeNum = Number.isFinite(Number(amount)) ? Number(amount) : 0;
-  return `P${safeNum.toFixed(2)}`;
+  return `₱${safeNum.toFixed(2)}`;
 }
 
 export function getFormattedDateTime(dateObj = new Date()) {
@@ -41,13 +37,11 @@ export function getFormattedDateTime(dateObj = new Date()) {
       year: "numeric"
     })
     .toUpperCase();
-
   const timePart = dateObj.toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
     hour12: true
   });
-
   return `${datePart} | ${timePart}`;
 }
 

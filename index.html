@@ -254,13 +254,12 @@
       <section id="tab-order-entry" class="tab-panel active" aria-label="Order Entry">
         <div class="order-layout">
           <div class="menu-column">
-            <!-- Organized, Clean Category Filter Grid -->
             <div class="category-wrapper">
               <div class="category-header-row">
                 <span class="category-heading">MENU CATEGORIES</span>
                 <span class="availability-legend">
                   <span class="legend-dot available"></span> Available (✓)
-                  <span class="legend-dot unavailable"></span> Sold Out (✕)
+                  <span class="legend-dot unavailable"></span> Sold Out (X)
                 </span>
               </div>
               <div id="category-bar" class="category-bar" role="tablist" aria-label="Menu Categories"></div>
@@ -297,11 +296,11 @@
 
               <div class="summary-row">
                 <span>SUBTOTAL</span>
-                <strong id="cart-subtotal">P0.00</strong>
+                <strong id="cart-subtotal">₱0.00</strong>
               </div>
               <div class="summary-row total-row">
                 <span>TOTAL</span>
-                <strong id="cart-total">P0.00</strong>
+                <strong id="cart-total">₱0.00</strong>
               </div>
 
               <button type="button" id="complete-order-btn" class="btn-complete">
@@ -315,7 +314,6 @@
 
       <!-- TAB 2: ANALYTICS & RECORDS -->
       <section id="tab-analytics-records" class="tab-panel" aria-label="Analytics and Records">
-        <!-- Enhanced KPI Summary Cards with Icons & Sub-details -->
         <div class="records-summary">
           <div class="stat-card">
             <div class="stat-card-top">
@@ -343,8 +341,8 @@
                 </svg>
               </span>
             </div>
-            <strong id="stat-gross-sales" class="stat-value">P0.00</strong>
-            <span id="stat-avg-order" class="stat-subdetail">Avg. Order Value: P0.00</span>
+            <strong id="stat-gross-sales" class="stat-value">₱0.00</strong>
+            <span id="stat-avg-order" class="stat-subdetail">Avg. Order Value: ₱0.00</span>
           </div>
 
           <div class="stat-card">
@@ -362,14 +360,12 @@
           </div>
         </div>
 
-        <!-- Transaction Logbook with Time Period Filters -->
         <div class="logbook-card">
           <div class="logbook-header">
             <div>
               <h3>TRANSACTION LOGBOOK</h3>
               <span class="logbook-hint">Filter completed transactions by timeframe below.</span>
             </div>
-
             <div id="logbook-filter-bar" class="logbook-filters" role="tablist" aria-label="Logbook Time Filters">
               <button type="button" class="filter-pill active" data-filter="ALL">ALL</button>
               <button type="button" class="filter-pill" data-filter="DAILY">DAILY</button>
@@ -463,4 +459,4 @@
   <!-- Modular Application Entry Script -->
   <script type="module" src="js/app.js"></script>
 </body>
-</html>
+</html>                                                                                                        

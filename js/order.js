@@ -1,24 +1,20 @@
-// ==========================================================================
-// 5. ORDER ENTRY, AVAILABILITY TOGGLES (✓ / ✕) & CART CHECKOUT LOGIC
-// ==========================================================================
-
 import { CATEGORIES, MENU_ITEMS } from "./data.js";
 import { state, dom } from "./state.js";
 import { formatPeso, getFormattedDateTime } from "./utils.js";
 import { renderRecordsLogbook } from "./records.js";
 
+const API_ITEMS_URL = "http://localhost:3000/api/items";
+
 const CHECK_ICON_SVG = `
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-`;
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <polyline points="20 6 9 17 4 12" />
+</svg>`;
 
 const CROSS_ICON_SVG = `
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
-`;
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="18" y1="6" x2="6" y2="18" />
+  <line x1="6" y1="6" x2="18" y2="18" />
+</svg>`;
 
 export function renderCategories() {
   dom.categoryBar.innerHTML = "";
@@ -26,7 +22,7 @@ export function renderCategories() {
     const cat = CATEGORIES[i];
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `cat-btn${state.activeCategory === cat ? " active" : ""}`;
+    btn.className = `cat-btn ${state.activeCategory === cat ? "active" : ""}`;
     btn.textContent = cat;
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", String(state.activeCategory === cat));
@@ -39,6 +35,19 @@ export function renderCategories() {
   }
 }
 
+async function persistItemUpdate(item, payload) {
+  if (!item.id || String(item.id).length < 12) return;
+  try {
+    await fetch(`${API_ITEMS_URL}/${item.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.warn("Could not sync item update with MongoDB:", err.message);
+  }
+}
+
 export function renderMenuCards() {
   dom.menuGrid.innerHTML = "";
   for (let i = 0; i < MENU_ITEMS.length; i += 1) {
@@ -48,7 +57,7 @@ export function renderMenuCards() {
     }
 
     const card = document.createElement("div");
-    card.className = `menu-card${item.available ? "" : " sold-out"}`;
+    card.className = `menu-card ${item.available ? "" : "sold-out"}`;
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
     card.setAttribute(
@@ -64,7 +73,7 @@ export function renderMenuCards() {
         <button
           type="button"
           class="availability-toggle-btn ${item.available ? "is-available" : "is-unavailable"}"
-          title="${item.available ? "Available — Click to mark Sold Out" : "Sold Out — Click to mark Available"}"
+          title="${item.available ? "Available - Click to mark Sold Out" : "Sold Out - Click to mark Available"}"
           aria-label="Toggle availability for ${item.name}"
         >
           ${item.available ? CHECK_ICON_SVG : CROSS_ICON_SVG}
@@ -77,16 +86,18 @@ export function renderMenuCards() {
       </div>
     `;
 
-    // Toggle availability status without adding item to cart
     const toggleBtn = card.querySelector(".availability-toggle-btn");
-    toggleBtn.addEventListener("click", (e) => {
+    toggleBtn.addEventListener("click", async (e) => {
       e.stopPropagation();
       item.available = !item.available;
+      if (typeof item.stock === "number") {
+        item.stock = item.available ? Math.max(item.stock, 10) : 0;
+        await persistItemUpdate(item, { stock: item.stock });
+      }
       dom.orderToast.textContent = `${item.name} marked as ${item.available ? "AVAILABLE" : "SOLD OUT"}.`;
       renderMenuCards();
     });
 
-    // Add item to cart when clicking the card (only if available)
     card.addEventListener("click", () => {
       if (!item.available) {
         dom.orderToast.textContent = `${item.name} is currently sold out.`;
@@ -183,7 +194,6 @@ export function renderCart() {
       minusBtn.addEventListener("click", () => changeItemQty(entry.id, -1));
       plusBtn.addEventListener("click", () => changeItemQty(entry.id, 1));
       delBtn.addEventListener("click", () => removeCartItem(entry.id));
-
       dom.cartItemsList.appendChild(row);
     }
   }
@@ -200,7 +210,7 @@ export function setPaymentMethod(method) {
   });
 }
 
-export function handleCompleteOrder() {
+export async function handleCompleteOrder() {
   if (state.cart.length === 0) {
     dom.orderToast.textContent = "Add at least one menu item before completing an order.";
     return;
@@ -217,25 +227,33 @@ export function handleCompleteOrder() {
   }
 
   for (let i = 0; i < state.cart.length; i += 1) {
-    const item = state.cart[i];
-    const lineTotal = item.unitPrice * item.qty;
+    const cartEntry = state.cart[i];
+    const lineTotal = cartEntry.unitPrice * cartEntry.qty;
+
     state.records.unshift({
       orderNumber,
       dateTime: dateTimeStr,
       timestampMs,
-      foodItem: item.name,
-      qty: item.qty,
-      unitPrice: item.unitPrice,
+      foodItem: cartEntry.name,
+      qty: cartEntry.qty,
+      unitPrice: cartEntry.unitPrice,
       lineTotal,
       orderTotal,
       paymentMethod: state.paymentMethod
     });
+
+    const menuMatch = MENU_ITEMS.find((m) => m.id === cartEntry.id);
+    if (menuMatch && typeof menuMatch.stock === "number") {
+      menuMatch.stock = Math.max(0, menuMatch.stock - cartEntry.qty);
+      menuMatch.available = menuMatch.stock > 0;
+      await persistItemUpdate(menuMatch, { stock: menuMatch.stock });
+    }
   }
 
   state.orderCounter += 1;
   state.cart = [];
   renderCart();
+  renderMenuCards();
   renderRecordsLogbook();
-
-  dom.orderToast.textContent = `${orderNumber} saved (${state.paymentMethod} • ${formatPeso(orderTotal)}).`;
+  dom.orderToast.textContent = `${orderNumber} saved (${state.paymentMethod} - ${formatPeso(orderTotal)}).`;
 }

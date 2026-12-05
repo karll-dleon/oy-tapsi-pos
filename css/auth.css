@@ -1,6 +1,17 @@
 /* ==========================================================================
    AUTH SCREENS (LOGIN, SIGNUP, FORGOT PASSWORD)
    ========================================================================== */
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .auth-screen {
   min-height: 100vh;
   display: none;
@@ -46,7 +57,7 @@
 }
 
 .auth-card:hover {
-  transform: translateY(-4px);
+  box-shadow: 0 14px 0 var(--espresso);
 }
 
 .brand-badge {
@@ -75,6 +86,7 @@
 .auth-subtitle {
   font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.45;
   color: var(--espresso);
   opacity: 0.88;
   margin-bottom: 20px;
@@ -105,6 +117,7 @@
   border: 2px solid var(--espresso);
   background-color: var(--cream);
   color: var(--espresso);
+  font-family: inherit;
   font-size: 0.95rem;
   font-weight: 600;
   outline: none;
@@ -152,6 +165,11 @@
   color: var(--crimson);
 }
 
+.eye-toggle-btn:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+}
+
 .auth-meta {
   display: flex;
   justify-content: flex-end;
@@ -160,22 +178,32 @@
 .link-btn {
   background: none;
   border: none;
+  padding: 0;
   color: var(--crimson);
+  font-family: inherit;
   font-weight: 800;
   font-size: 0.86rem;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
+  transition: var(--transition-smooth);
 }
 
 .link-btn:hover {
   color: var(--olive);
 }
 
+.link-btn:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .feedback-msg {
   min-height: 20px;
   font-size: 0.86rem;
   font-weight: 800;
+  line-height: 1.4;
   color: var(--crimson);
   text-align: center;
 }
@@ -188,4 +216,5 @@
   text-align: center;
   font-size: 0.88rem;
   font-weight: 600;
+  color: var(--espresso);
 }

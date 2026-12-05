@@ -1,91 +1,86 @@
-// ==========================================================================
-// 2. CENTRALIZED APPLICATION STATE & DOM ELEMENT REFERENCES
-// ==========================================================================
-
 export const state = {
   currentUser: null,
   activeCategory: "ALL",
   activeTab: "order-entry",
-  logbookFilter: "ALL", // ALL | DAILY | WEEKLY | MONTHLY | YEARLY
+  logbookFilter: "ALL",
   paymentMethod: "CASH",
   cart: [],
   orderCounter: 1,
   records: []
 };
 
+function byId(id) {
+  return typeof document !== "undefined" ? document.getElementById(id) : null;
+}
+
+function bySelectorAll(selector) {
+  return typeof document !== "undefined"
+    ? Array.from(document.querySelectorAll(selector))
+    : [];
+}
+
 export const dom = {
-  // Auth Screens
-  authWrapper: document.getElementById("auth-wrapper"),
-  loginView: document.getElementById("login-view"),
-  signupView: document.getElementById("signup-view"),
-  forgotView: document.getElementById("forgot-view"),
-  loginForm: document.getElementById("login-form"),
-  loginEmail: document.getElementById("login-email"),
-  loginPassword: document.getElementById("login-password"),
-  toggleLoginPassword: document.getElementById("toggle-login-password"),
-  eyeOpenIcon: document.getElementById("eye-open-icon"),
-  eyeClosedIcon: document.getElementById("eye-closed-icon"),
-  loginFeedback: document.getElementById("login-feedback"),
-  openForgotBtn: document.getElementById("open-forgot-btn"),
-  openSignupBtn: document.getElementById("open-signup-btn"),
-  signupForm: document.getElementById("signup-form"),
-  signupName: document.getElementById("signup-name"),
-  signupEmail: document.getElementById("signup-email"),
-  signupPassword: document.getElementById("signup-password"),
-  signupConfirm: document.getElementById("signup-confirm"),
-  signupFeedback: document.getElementById("signup-feedback"),
-  backToLoginFromSignup: document.getElementById("back-to-login-from-signup"),
-  forgotForm: document.getElementById("forgot-form"),
-  forgotEmail: document.getElementById("forgot-email"),
-  forgotNewPassword: document.getElementById("forgot-new-password"),
-  forgotFeedback: document.getElementById("forgot-feedback"),
-  backToLoginFromForgot: document.getElementById("back-to-login-from-forgot"),
-
-  // App Shell & Navigation
-  appShell: document.getElementById("app-shell"),
-  navButtons: Array.from(document.querySelectorAll(".nav-item[data-tab]")),
-  logoutBtn: document.getElementById("logout-btn"),
-  sidebarAdminLabel: document.getElementById("sidebar-admin-label"),
+  authWrapper: byId("auth-wrapper"),
+  loginView: byId("login-view"),
+  signupView: byId("signup-view"),
+  forgotView: byId("forgot-view"),
+  loginForm: byId("login-form"),
+  loginEmail: byId("login-email"),
+  loginPassword: byId("login-password"),
+  toggleLoginPassword: byId("toggle-login-password"),
+  eyeOpenIcon: byId("eye-open-icon"),
+  eyeClosedIcon: byId("eye-closed-icon"),
+  loginFeedback: byId("login-feedback"),
+  openForgotBtn: byId("open-forgot-btn"),
+  openSignupBtn: byId("open-signup-btn"),
+  signupForm: byId("signup-form"),
+  signupName: byId("signup-name"),
+  signupEmail: byId("signup-email"),
+  signupPassword: byId("signup-password"),
+  signupConfirm: byId("signup-confirm"),
+  signupFeedback: byId("signup-feedback"),
+  backToLoginFromSignup: byId("back-to-login-from-signup"),
+  forgotForm: byId("forgot-form"),
+  forgotEmail: byId("forgot-email"),
+  forgotNewPassword: byId("forgot-new-password"),
+  forgotFeedback: byId("forgot-feedback"),
+  backToLoginFromForgot: byId("back-to-login-from-forgot"),
+  appShell: byId("app-shell"),
+  navButtons: bySelectorAll(".nav-item[data-tab]"),
+  logoutBtn: byId("logout-btn"),
+  sidebarAdminLabel: byId("sidebar-admin-label"),
   tabPanels: {
-    "order-entry": document.getElementById("tab-order-entry"),
-    "analytics-records": document.getElementById("tab-analytics-records"),
-    "admin-profile": document.getElementById("tab-admin-profile")
+    "order-entry": byId("tab-order-entry"),
+    "analytics-records": byId("tab-analytics-records"),
+    "admin-profile": byId("tab-admin-profile")
   },
-  pageTitle: document.getElementById("page-title"),
-  pageSubtitle: document.getElementById("page-subtitle"),
-  liveClock: document.getElementById("live-clock"),
-
-  // Logout Confirmation Modal
-  logoutModal: document.getElementById("logout-modal"),
-  cancelLogoutBtn: document.getElementById("cancel-logout-btn"),
-  confirmLogoutBtn: document.getElementById("confirm-logout-btn"),
-
-  // Profile
-  profileAvatar: document.getElementById("profile-avatar"),
-  profileBadge: document.getElementById("profile-badge"),
-  profileName: document.getElementById("profile-name"),
-  profileEmail: document.getElementById("profile-email"),
-  profileShift: document.getElementById("profile-shift"),
-  backToPosBtn: document.getElementById("back-to-pos-btn"),
-
-  // Order Entry & Cart
-  categoryBar: document.getElementById("category-bar"),
-  menuGrid: document.getElementById("menu-grid"),
-  cartItemCount: document.getElementById("cart-item-count"),
-  cartItemsList: document.getElementById("cart-items-list"),
-  paymentButtons: Array.from(document.querySelectorAll(".payment-btn")),
-  cartSubtotal: document.getElementById("cart-subtotal"),
-  cartTotal: document.getElementById("cart-total"),
-  completeOrderBtn: document.getElementById("complete-order-btn"),
-  orderToast: document.getElementById("order-toast"),
-
-  // Analytics & Logbook
-  statOrderCount: document.getElementById("stat-order-count"),
-  statOrderSub: document.getElementById("stat-order-sub"),
-  statGrossSales: document.getElementById("stat-gross-sales"),
-  statAvgOrder: document.getElementById("stat-avg-order"),
-  statTopPayment: document.getElementById("stat-top-payment"),
-  statSyncSub: document.getElementById("stat-sync-sub"),
-  logbookFilterButtons: Array.from(document.querySelectorAll(".filter-pill[data-filter]")),
-  recordsTbody: document.getElementById("records-tbody")
+  pageTitle: byId("page-title"),
+  pageSubtitle: byId("page-subtitle"),
+  liveClock: byId("live-clock"),
+  logoutModal: byId("logout-modal"),
+  cancelLogoutBtn: byId("cancel-logout-btn"),
+  confirmLogoutBtn: byId("confirm-logout-btn"),
+  profileAvatar: byId("profile-avatar"),
+  profileBadge: byId("profile-badge"),
+  profileName: byId("profile-name"),
+  profileEmail: byId("profile-email"),
+  profileShift: byId("profile-shift"),
+  backToPosBtn: byId("back-to-pos-btn"),
+  categoryBar: byId("category-bar"),
+  menuGrid: byId("menu-grid"),
+  cartItemCount: byId("cart-item-count"),
+  cartItemsList: byId("cart-items-list"),
+  paymentButtons: bySelectorAll(".payment-btn"),
+  cartSubtotal: byId("cart-subtotal"),
+  cartTotal: byId("cart-total"),
+  completeOrderBtn: byId("complete-order-btn"),
+  orderToast: byId("order-toast"),
+  statOrderCount: byId("stat-order-count"),
+  statOrderSub: byId("stat-order-sub"),
+  statGrossSales: byId("stat-gross-sales"),
+  statAvgOrder: byId("stat-avg-order"),
+  statTopPayment: byId("stat-top-payment"),
+  statSyncSub: byId("stat-sync-sub"),
+  logbookFilterButtons: bySelectorAll(".filter-pill[data-filter]"),
+  recordsTbody: byId("records-tbody")
 };

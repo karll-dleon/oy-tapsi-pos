@@ -1,13 +1,8 @@
-// ==========================================================================
-// 6. ANALYTICS KPI CALCULATIONS & TIME-FILTERED TRANSACTION LOGBOOK
-// ==========================================================================
-
 import { state, dom } from "./state.js";
 import { formatPeso } from "./utils.js";
 
 function matchesTimeFilter(timestampMs, filter) {
   if (filter === "ALL" || !timestampMs) return true;
-
   const now = new Date();
   const recDate = new Date(timestampMs);
 
@@ -18,25 +13,21 @@ function matchesTimeFilter(timestampMs, filter) {
       recDate.getDate() === now.getDate()
     );
   }
-
   if (filter === "WEEKLY") {
     const startOfWeek = new Date(now);
     startOfWeek.setHours(0, 0, 0, 0);
-    startOfWeek.setDate(now.getDate() - now.getDay()); // Sunday start
+    startOfWeek.setDate(now.getDate() - now.getDay());
     return recDate >= startOfWeek;
   }
-
   if (filter === "MONTHLY") {
     return (
       recDate.getFullYear() === now.getFullYear() &&
       recDate.getMonth() === now.getMonth()
     );
   }
-
   if (filter === "YEARLY") {
     return recDate.getFullYear() === now.getFullYear();
   }
-
   return true;
 }
 
@@ -49,6 +40,7 @@ export function setLogbookFilter(filter) {
 }
 
 export function renderRecordsLogbook() {
+  if (!dom.recordsTbody) return;
   dom.recordsTbody.innerHTML = "";
 
   const filteredRecords = state.records.filter((rec) =>
@@ -65,11 +57,11 @@ export function renderRecordsLogbook() {
   for (let i = 0; i < filteredRecords.length; i += 1) {
     const rec = filteredRecords[i];
     uniqueOrders.add(rec.orderNumber);
-    totalItemsSold += rec.qty;
+    totalItemsSold += Number(rec.qty) || 0;
 
     if (!seenOrderTotals.has(rec.orderNumber)) {
       seenOrderTotals.add(rec.orderNumber);
-      grossSales += rec.orderTotal;
+      grossSales += Number(rec.orderTotal) || 0;
       if (rec.paymentMethod === "GCASH") {
         gcashOrders += 1;
       } else {
@@ -101,22 +93,24 @@ export function renderRecordsLogbook() {
     `;
   }
 
-  // Update KPI Cards & Sub-details
   const orderCount = uniqueOrders.size;
   const avgOrderVal = orderCount > 0 ? grossSales / orderCount : 0;
 
-  dom.statOrderCount.textContent = String(orderCount);
-  dom.statOrderSub.textContent = `${totalItemsSold} total ${totalItemsSold === 1 ? "item" : "items"} sold (${state.logbookFilter})`;
+  if (dom.statOrderCount) dom.statOrderCount.textContent = String(orderCount);
+  if (dom.statOrderSub) {
+    dom.statOrderSub.textContent = `${totalItemsSold} total ${totalItemsSold === 1 ? "item" : "items"} sold (${state.logbookFilter})`;
+  }
+  if (dom.statGrossSales) dom.statGrossSales.textContent = formatPeso(grossSales);
+  if (dom.statAvgOrder) dom.statAvgOrder.textContent = `Avg. Order Value: ${formatPeso(avgOrderVal)}`;
 
-  dom.statGrossSales.textContent = formatPeso(grossSales);
-  dom.statAvgOrder.textContent = `Avg. Order Value: ${formatPeso(avgOrderVal)}`;
-
-  if (orderCount === 0) {
-    dom.statTopPayment.textContent = "IN-MEMORY SYNCED";
-    dom.statSyncSub.textContent = "No transactions recorded in this period";
-  } else {
-    const topChannel = gcashOrders > cashOrders ? "GCASH" : "CASH";
-    dom.statTopPayment.textContent = `TOP: ${topChannel}`;
-    dom.statSyncSub.textContent = `${cashOrders} Cash • ${gcashOrders} GCash orders synced`;
+  if (dom.statTopPayment && dom.statSyncSub) {
+    if (orderCount === 0) {
+      dom.statTopPayment.textContent = "IN-MEMORY SYNCED";
+      dom.statSyncSub.textContent = "No transactions recorded in this period";
+    } else {
+      const topChannel = gcashOrders > cashOrders ? "GCASH" : "CASH";
+      dom.statTopPayment.textContent = `TOP: ${topChannel}`;
+      dom.statSyncSub.textContent = `${cashOrders} Cash • ${gcashOrders} GCash orders synced`;
+    }
   }
 }

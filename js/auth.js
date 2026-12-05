@@ -12,7 +12,7 @@ const API_AUTH_URL = "http://localhost:3000/api/auth";
 
 export function showAuthCard(cardId) {
   [dom.loginView, dom.signupView, dom.forgotView].forEach((card) => {
-    card.classList.toggle("active", card.id === cardId);
+    card?.classList.toggle("active", card.id === cardId);
   });
   setFeedback(dom.loginFeedback, "");
   setFeedback(dom.signupFeedback, "");
@@ -20,15 +20,16 @@ export function showAuthCard(cardId) {
 }
 
 export function handleTogglePasswordVisibility() {
+  if (!dom.loginPassword) return;
   const isPassword = dom.loginPassword.type === "password";
   dom.loginPassword.type = isPassword ? "text" : "password";
-  dom.toggleLoginPassword.setAttribute("aria-pressed", String(isPassword));
-  dom.toggleLoginPassword.setAttribute(
+  dom.toggleLoginPassword?.setAttribute("aria-pressed", String(isPassword));
+  dom.toggleLoginPassword?.setAttribute(
     "aria-label",
     isPassword ? "Hide password" : "Show password"
   );
-  dom.eyeOpenIcon.classList.toggle("hidden", isPassword);
-  dom.eyeClosedIcon.classList.toggle("hidden", !isPassword);
+  dom.eyeOpenIcon?.classList.toggle("hidden", isPassword);
+  dom.eyeClosedIcon?.classList.toggle("hidden", !isPassword);
 }
 
 function findAccountByEmail(email) {
@@ -47,10 +48,16 @@ function makeUsername(email) {
   return base.replace(/[^a-z0-9._-]/g, "_") || `user_${Date.now()}`;
 }
 
+function formatShortId(rawId) {
+  const str = String(rawId || "0001");
+  return str.length > 6 ? str.slice(-4).toUpperCase() : str;
+}
+
 function buildSessionUser(apiUser, fallbackName, fallbackEmail) {
   const fullName = apiUser?.fullName || fallbackName || "Staff User";
   const email = apiUser?.email || fallbackEmail || "";
-  const id = apiUser?.id ?? accounts.length + 1;
+  const id = apiUser?.id || apiUser?._id || String(accounts.length + 1);
+  const shortId = formatShortId(id);
   const roleUpper = String(apiUser?.role || "staff").toUpperCase();
 
   return {
@@ -60,26 +67,26 @@ function buildSessionUser(apiUser, fallbackName, fallbackEmail) {
     username: apiUser?.username || makeUsername(email),
     email,
     role: apiUser?.role || "staff",
-    badge: `${roleUpper} #${id}`,
-    shift: `SHIFT #${id}`,
+    badge: `${roleUpper} #${shortId}`,
+    shift: `SHIFT #${shortId}`,
     avatar: buildInitials(fullName)
   };
 }
 
 export function syncProfileForCurrentUser() {
   if (!state.currentUser) return;
-  dom.sidebarAdminLabel.textContent = state.currentUser.badge;
-  dom.profileAvatar.textContent = state.currentUser.avatar;
-  dom.profileBadge.textContent = state.currentUser.badge;
-  dom.profileName.textContent = state.currentUser.name;
-  dom.profileEmail.textContent = state.currentUser.email;
-  dom.profileShift.textContent = state.currentUser.shift;
+  if (dom.sidebarAdminLabel) dom.sidebarAdminLabel.textContent = state.currentUser.badge;
+  if (dom.profileAvatar) dom.profileAvatar.textContent = state.currentUser.avatar;
+  if (dom.profileBadge) dom.profileBadge.textContent = state.currentUser.badge;
+  if (dom.profileName) dom.profileName.textContent = state.currentUser.name;
+  if (dom.profileEmail) dom.profileEmail.textContent = state.currentUser.email;
+  if (dom.profileShift) dom.profileShift.textContent = state.currentUser.shift;
 }
 
 export async function handleLoginSubmit(event, onLoginSuccess) {
   event.preventDefault();
-  const email = dom.loginEmail.value.trim();
-  const password = dom.loginPassword.value;
+  const email = dom.loginEmail?.value.trim() || "";
+  const password = dom.loginPassword?.value || "";
 
   if (!isValidAlphanumericEmail(email)) {
     setFeedback(
@@ -101,11 +108,7 @@ export async function handleLoginSubmit(event, onLoginSuccess) {
     const res = await fetch(`${API_AUTH_URL}/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email,
-        username: makeUsername(email),
-        password
-      })
+      body: JSON.stringify({ email, password })
     });
 
     const data = await res.json();
@@ -119,17 +122,19 @@ export async function handleLoginSubmit(event, onLoginSuccess) {
       return;
     }
 
-    dom.loginPassword.type = "password";
-    dom.eyeOpenIcon.classList.remove("hidden");
-    dom.eyeClosedIcon.classList.add("hidden");
+    if (dom.loginPassword) dom.loginPassword.type = "password";
+    dom.eyeOpenIcon?.classList.remove("hidden");
+    dom.eyeClosedIcon?.classList.add("hidden");
 
     state.currentUser = buildSessionUser(data.data, "", email);
     state.cart = [];
     renderCart();
     syncProfileForCurrentUser();
+
     setFeedback(dom.loginFeedback, "");
-    dom.authWrapper.classList.remove("active");
-    dom.appShell.classList.remove("hidden");
+    dom.authWrapper?.classList.remove("active");
+    dom.appShell?.classList.remove("hidden");
+
     if (typeof onLoginSuccess === "function") {
       onLoginSuccess("order-entry");
     }
@@ -144,10 +149,10 @@ export async function handleLoginSubmit(event, onLoginSuccess) {
 
 export async function handleSignupSubmit(event) {
   event.preventDefault();
-  const name = dom.signupName.value.trim();
-  const email = dom.signupEmail.value.trim();
-  const password = dom.signupPassword.value;
-  const confirm = dom.signupConfirm.value;
+  const name = dom.signupName?.value.trim() || "";
+  const email = dom.signupEmail?.value.trim() || "";
+  const password = dom.signupPassword?.value || "";
+  const confirm = dom.signupConfirm?.value || "";
 
   if (!name) {
     setFeedback(dom.signupFeedback, "Please enter your full name.");
@@ -203,10 +208,10 @@ export async function handleSignupSubmit(event) {
       accounts.push(created);
     }
 
-    dom.signupForm.reset();
+    dom.signupForm?.reset();
     showAuthCard("login-view");
-    dom.loginEmail.value = email;
-    dom.loginPassword.value = "";
+    if (dom.loginEmail) dom.loginEmail.value = email;
+    if (dom.loginPassword) dom.loginPassword.value = "";
     setFeedback(
       dom.loginFeedback,
       `Account created for ${email}. Enter your password to sign in.`,
@@ -222,8 +227,8 @@ export async function handleSignupSubmit(event) {
 
 export function handleForgotSubmit(event) {
   event.preventDefault();
-  const email = dom.forgotEmail.value.trim();
-  const newPassword = dom.forgotNewPassword.value;
+  const email = dom.forgotEmail?.value.trim() || "";
+  const newPassword = dom.forgotNewPassword?.value || "";
 
   if (!isValidAlphanumericEmail(email)) {
     setFeedback(
@@ -243,15 +248,18 @@ export function handleForgotSubmit(event) {
 
   const targetAccount = findAccountByEmail(email);
   if (!targetAccount) {
-    setFeedback(dom.forgotFeedback, "No account found with that email address.");
+    setFeedback(
+      dom.forgotFeedback,
+      "Password reset endpoint is not enabled on the API yet. Please sign up with a new account or log in with your registered password."
+    );
     return;
   }
 
   targetAccount.password = newPassword;
-  dom.forgotForm.reset();
+  dom.forgotForm?.reset();
   showAuthCard("login-view");
-  dom.loginEmail.value = email;
-  dom.loginPassword.value = "";
+  if (dom.loginEmail) dom.loginEmail.value = email;
+  if (dom.loginPassword) dom.loginPassword.value = "";
   setFeedback(
     dom.loginFeedback,
     `Password updated for ${email}. Please log in with your new password.`,
@@ -260,12 +268,12 @@ export function handleForgotSubmit(event) {
 }
 
 export function openLogoutConfirmation() {
-  dom.logoutModal.classList.remove("hidden");
-  dom.cancelLogoutBtn.focus();
+  dom.logoutModal?.classList.remove("hidden");
+  dom.cancelLogoutBtn?.focus();
 }
 
 export function closeLogoutConfirmation() {
-  dom.logoutModal.classList.add("hidden");
+  dom.logoutModal?.classList.add("hidden");
 }
 
 export function confirmAndExecuteLogout() {
@@ -273,8 +281,9 @@ export function confirmAndExecuteLogout() {
   state.currentUser = null;
   state.cart = [];
   renderCart();
-  dom.appShell.classList.add("hidden");
-  dom.authWrapper.classList.add("active");
-  dom.loginForm.reset();
+
+  dom.appShell?.classList.add("hidden");
+  dom.authWrapper?.classList.add("active");
+  dom.loginForm?.reset();
   showAuthCard("login-view");
 }
